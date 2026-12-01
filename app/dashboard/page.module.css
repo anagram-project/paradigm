@@ -113,6 +113,49 @@
   background: var(--white);
 }
 
+/* Pop up pengumuman Pegawai Teladan (TeladanPopupModal.js) — membungkus
+   komponen .carousel yang sama di atas, tampil tiap kali menu Home
+   diakses/baru login. */
+.teladanPopupOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 36, 85, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 80;
+}
+
+.teladanPopupCard {
+  position: relative;
+  width: min(880px, 100%);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(6, 36, 85, 0.35);
+}
+
+.teladanPopupClose {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(6, 36, 85, 0.55);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.teladanPopupClose:hover {
+  background: rgba(6, 36, 85, 0.8);
+}
+
 /* Stat cards */
 .statGrid {
   display: grid;
