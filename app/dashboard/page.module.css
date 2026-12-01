@@ -22,6 +22,13 @@
   overflow: hidden;
   background: var(--navy);
   aspect-ratio: 16 / 5;
+  /* Jika pembungkusnya (mis. .teladanPopupCard) punya height eksplisit,
+     carousel mengisi penuh tinggi itu (aspect-ratio otomatis diabaikan
+     browser saat width & height sama-sama sudah pasti). Kalau pembungkusnya
+     tidak punya height eksplisit (height:auto, mis. dipakai inline di
+     halaman biasa), height:100% dihitung sebagai auto dan aspect-ratio 16/5
+     di atas tetap berlaku seperti semula — jadi aman untuk kedua konteks. */
+  height: 100%;
 }
 
 .carouselSlide {
@@ -129,7 +136,8 @@
 
 .teladanPopupCard {
   position: relative;
-  width: min(880px, 100%);
+  width: min(1400px, 100%);
+  height: min(780px, 82vh);
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(6, 36, 85, 0.35);
