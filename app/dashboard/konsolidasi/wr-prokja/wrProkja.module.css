@@ -1,0 +1,489 @@
+/* CSS terisolasi khusus modul Konsolidasi > WR Prokja — tidak memakai atau
+   mengubah page.module.css halaman Home, sesuai pendekatan "Isolated
+   Module". Token warna (var(--navy) dst.) diambil dari app/globals.css yang
+   sudah dipakai bersama seluruh aplikasi. */
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.breadcrumbCurrent {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.headerBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: linear-gradient(120deg, var(--cobalt) 0%, var(--azure) 100%);
+  border-radius: 18px;
+  padding: 22px 26px;
+  margin-bottom: 20px;
+  color: var(--white);
+}
+
+.headerIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(250, 250, 250, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.headerTextWrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.headerTitle {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.headerSubtitle {
+  font-size: 13px;
+  color: rgba(250, 250, 250, 0.85);
+  margin-top: 2px;
+}
+
+.headerIllustration {
+  font-size: 36px;
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.summaryCard {
+  display: flex;
+  gap: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.summaryIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.summaryIconBlue { background: #E6F0FD; color: var(--azure); }
+.summaryIconOrange { background: #FEF3D7; color: #92650B; }
+.summaryIconYellow { background: #FFF3DB; color: #92650B; }
+.summaryIconGreen { background: #E4F6EA; color: #1D7A3E; }
+
+.summaryLabel {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.summaryValue {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--navy);
+  margin-top: 2px;
+}
+
+.summaryMeta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.weekSelect {
+  border: none;
+  background: transparent;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pillAbu { background: #EEF2F7; color: var(--muted); }
+.pillHijau { background: #E4F6EA; color: #1D7A3E; }
+.pillKuning { background: #FEF3D7; color: #92650B; }
+.pillMerah { background: #FCE7E7; color: #B3261E; }
+
+.tabsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tabButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.tabButton {
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.tabButtonActive {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: var(--white);
+}
+
+.btnOutline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btnOutline:hover { background: var(--ice); }
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: var(--cobalt);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btnPrimary:hover { background: var(--azure); }
+.btnPrimary:disabled, .btnOutline:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.tableCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 700;
+  text-align: left;
+  padding: 12px 14px;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--navy);
+  vertical-align: middle;
+}
+
+.table tr:last-child td { border-bottom: none; }
+
+.chevronBtn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--muted);
+  display: inline-flex;
+  padding: 2px;
+}
+
+.chevronOpen { transform: rotate(180deg); }
+
+.namaProgram {
+  font-weight: 700;
+}
+
+.defRow td {
+  background: #F4F8FD;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.defTitle {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cobalt);
+  margin-bottom: 6px;
+}
+
+.defText {
+  font-size: 13px;
+  color: var(--navy);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.defEmpty {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.versiList {
+  margin-top: 12px;
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+}
+
+.versiItem {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.actionGroup {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.linkBtn {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--azure);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.menuWrap {
+  position: relative;
+}
+
+.menuDots {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px;
+}
+
+.menuDropdown {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 4px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(6, 36, 85, 0.12);
+  min-width: 170px;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.menuDropdownItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--navy);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.menuDropdownItem:hover { background: var(--ice); }
+
+.footerNote {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-top: 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footerNoteList {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Modal unggah */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 36, 85, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+  padding: 20px;
+}
+
+.modalCard {
+  background: var(--card-bg);
+  border-radius: 16px;
+  width: min(480px, 100%);
+  padding: 24px;
+  position: relative;
+}
+
+.modalClose {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: var(--ice);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.modalTitle {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.modalSub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.fileDrop {
+  border: 1.5px dashed var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.filePreview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--ice);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--navy);
+}
+
+.progressTrack {
+  margin-top: 14px;
+  height: 8px;
+  background: var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--cobalt);
+  transition: width 0.15s ease;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.errorText {
+  font-size: 12.5px;
+  color: #B3261E;
+  margin-top: 10px;
+}
+
+.successText {
+  font-size: 12.5px;
+  color: #1D7A3E;
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+.emptyState {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 40px 12px;
+}
+
+/* Riwayat Pekan */
+.riwayatTable th, .riwayatTable td {
+  text-align: left;
+}
+
+@media (max-width: 1100px) {
+  .summaryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

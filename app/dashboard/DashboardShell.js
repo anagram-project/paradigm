@@ -28,6 +28,33 @@ const HOME_ITEM = {
 //   disembunyikan (lihat filter di komponen DashboardShell).
 const NAV_GROUPS = [
   {
+    // Menu utama berdiri sendiri (BUKAN bagian Menu Reguler/LO/Admin) — harus
+    // tampil tepat di bawah Home dan di atas Menu Reguler, sesuai permintaan
+    // (1 Desember 2026). Terbuka untuk semua role — lihat BIASA_ALLOWED_PATHS
+    // di lib/roles.js.
+    label: "Konsolidasi",
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </svg>
+    ),
+    items: [
+      {
+        href: "/dashboard/konsolidasi/wr-prokja",
+        label: "WR Prokja",
+        icon: (
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="3" y="4" width="18" height="17" rx="2" />
+            <path d="M3 9h18M8 2v4M16 2v4M8 14h8M8 17.5h5" />
+          </svg>
+        ),
+      },
+    ],
+  },
+  {
     label: "Menu Reguler",
     icon: (
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
