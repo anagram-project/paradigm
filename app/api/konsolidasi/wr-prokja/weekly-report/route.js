@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { requireApiRole } from "@/lib/requireApiRole";
 import { isKonsolidator } from "@/lib/wrProkjaAkses";
 import { simpanWeeklyReportGabungan } from "@/lib/wrProkja";
-import { getWeekInfo } from "@/lib/wrProkjaPeriode";
-import { getWeeklyReportGabunganFolderId, uploadFileToSharepoint, buildNamaFileWeeklyReportGabungan } from "@/lib/sharepoint";
+import { getWeekInfo, buildNamaFileWeeklyReportGabungan } from "@/lib/wrProkjaPeriode";
+import { getWeeklyReportGabunganFolderId, uploadFileToDrive } from "@/lib/googleDrive";
 
 export const runtime = "nodejs";
 
@@ -24,7 +24,7 @@ function getExtension(namaFileAsli) {
 // multipart/form-data: file, weekOffset
 //
 // Khusus Konsolidator — mengunggah PPT hasil KONSOLIDASI/GABUNGAN seluruh
-// program kerja ke folder "00 Weekly Report" di SharePoint (terpisah dari
+// program kerja ke folder "00 Weekly Report" di Google Drive (terpisah dari
 // unggahan per-program-kerja lewat /api/konsolidasi/wr-prokja/upload).
 export async function POST(request) {
   const guard = await requireApiRole(PATH);
@@ -64,10 +64,10 @@ export async function POST(request) {
     const weekInfo = getWeekInfo(Number.isFinite(weekOffset) ? weekOffset : 0);
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const folderId = await getWeeklyReportGabunganFolderId(weekInfo);
+    const folderId = await getWeeklyReportGabunganFolderId(weekInfo.tabId);
     const filename = buildNamaFileWeeklyReportGabungan(weekInfo, getExtension(namaFileAsli));
 
-    const uploaded = await uploadFileToSharepoint({
+    const uploaded = await uploadFileToDrive({
       folderId,
       filename,
       mimeType: file.type || "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -79,17 +79,16 @@ export async function POST(request) {
       isoWeekYear: weekInfo.isoWeekYear,
       isoWeek: weekInfo.isoWeek,
       namaFile: uploaded.name,
-      link: uploaded.webUrl,
-      itemIdSharepoint: uploaded.id,
+      link: uploaded.link,
       nip: session.nip,
       nama: session.nama,
     });
 
     return NextResponse.json({ ok: true, ...hasil });
   } catch (error) {
-    console.error("Gagal mengunggah Weekly Report gabungan ke SharePoint:", error);
+    console.error("Gagal mengunggah Weekly Report gabungan ke Google Drive:", error);
     return NextResponse.json(
-      { error: error.message || "Gagal mengunggah file ke SharePoint. Coba lagi beberapa saat." },
+      { error: error.message || "Gagal mengunggah file ke Google Drive. Coba lagi beberapa saat." },
       { status: 500 }
     );
   }

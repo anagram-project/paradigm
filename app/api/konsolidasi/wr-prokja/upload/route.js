@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { requireApiRole } from "@/lib/requireApiRole";
-import { getWrProkjaFolderId, uploadFileToSharepoint, buildNamaFileSharepoint } from "@/lib/sharepoint";
+import { getWrProkjaFolderId, uploadFileToDrive } from "@/lib/googleDrive";
 import { getPekanDetail, catatUnggahan } from "@/lib/wrProkja";
 import { bolehUnggah } from "@/lib/wrProkjaAkses";
-import { getWeekInfo } from "@/lib/wrProkjaPeriode";
+import { getWeekInfo, buildNamaFileProgramKerja } from "@/lib/wrProkjaPeriode";
 
 export const runtime = "nodejs";
 
@@ -23,11 +23,13 @@ function getExtension(namaFileAsli) {
 // POST /api/konsolidasi/wr-prokja/upload
 // multipart/form-data: file, programKerjaId, weekOffset
 //
-// Mengunggah PPT ke SharePoint (s.kemenkeu.go.id/WRprogramkerja), BUKAN lagi
-// ke Google Drive — sesuai permintaan pengguna (2 Des 2026). Nama file
-// diubah otomatis ke format "NN <Nama Singkat> - Week N <Bulan> 'YY.pptx"
-// persis seperti yang diminta; folder tujuan memakai nama folder ASLI yang
-// sudah dibuat di SharePoint (kolom "Folder SharePoint" di master data).
+// Mengunggah PPT ke Google Drive (akun pribadi lewat OAuth — lihat
+// lib/googleDrive.js), DI BAWAH folder "WR Prokja" terpisah dari modul lain.
+// Integrasi SharePoint (lib/sharepoint.js) sudah sempat dibangun tapi
+// ditunda karena perlu registrasi aplikasi Azure AD dari IT Kemenkeu — kode
+// itu dibiarkan ada (tidak dipakai) kalau suatu saat mau diaktifkan lagi.
+// Nama file tetap dirapikan ke format "NN <Nama Singkat> - Week N <Bulan>
+// 'YY.pptx" sesuai permintaan, terlepas dari tempat penyimpanannya.
 export async function POST(request) {
   const guard = await requireApiRole(PATH);
   if (guard.response) return guard.response;
@@ -78,26 +80,17 @@ export async function POST(request) {
         { status: 403 }
       );
     }
-    if (!target.folderSharepoint) {
-      return NextResponse.json(
-        {
-          error:
-            "Folder SharePoint untuk program kerja ini belum diatur. Hubungi Admin KKPA untuk mengisi kolom \"Folder SharePoint\" lewat menu Pengaturan.",
-        },
-        { status: 400 }
-      );
-    }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const folderId = await getWrProkjaFolderId(weekInfo, target.folderSharepoint);
-    const filename = buildNamaFileSharepoint({
+    const folderId = await getWrProkjaFolderId(weekInfo.tabId, target.nama);
+    const filename = buildNamaFileProgramKerja({
       urutan: target.urutan,
       namaSingkat: target.namaSingkat || target.nama,
       weekInfo,
       extension: getExtension(namaFileAsli),
     });
 
-    const uploaded = await uploadFileToSharepoint({
+    const uploaded = await uploadFileToDrive({
       folderId,
       filename,
       mimeType: file.type || "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -108,17 +101,16 @@ export async function POST(request) {
       tabId: weekInfo.tabId,
       programKerjaId: String(programKerjaId),
       namaFile: uploaded.name,
-      link: uploaded.webUrl,
+      link: uploaded.link,
       nip: session.nip,
       nama: session.nama,
-      itemIdSharepoint: uploaded.id,
     });
 
     return NextResponse.json({ ok: true, ...hasil });
   } catch (error) {
-    console.error("Gagal mengunggah file WR Prokja ke SharePoint:", error);
+    console.error("Gagal mengunggah file WR Prokja ke Google Drive:", error);
     return NextResponse.json(
-      { error: error.message || "Gagal mengunggah file ke SharePoint. Coba lagi beberapa saat." },
+      { error: error.message || "Gagal mengunggah file ke Google Drive. Coba lagi beberapa saat." },
       { status: 500 }
     );
   }
