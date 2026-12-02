@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { listWeekOptions, formatWaktuWib } from "@/lib/wrProkjaPeriode";
 import styles from "./wrProkja.module.css";
@@ -207,23 +208,14 @@ export default function WrProkjaClient() {
       </div>
 
       <div className={styles.headerBanner}>
-        <div className={styles.headerTextWrap}>
-          <div className={styles.headerIcon}>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FAFAFA" strokeWidth="2">
-              <rect x="3" y="4" width="18" height="17" rx="2" />
-              <path d="M3 9h18M8 2v4M16 2v4M8 14h8M8 17.5h5" />
-            </svg>
-          </div>
-          <div>
-            <div className={styles.headerTitle}>WR Prokja</div>
-            <div className={styles.headerSubtitle}>
-              Weekly Report Program Kerja Direktorat Pelaksanaan Anggaran 2026–2027
-            </div>
-          </div>
-        </div>
-        <div className={styles.headerIllustration} aria-hidden>
-          📋📊
-        </div>
+        <Image
+          src="/images/wr-prokja-banner.jpg"
+          alt="WR Prokja — Weekly Report Program Kerja Direktorat Pelaksanaan Anggaran 2026–2027"
+          fill
+          className={styles.headerBannerImg}
+          priority
+          sizes="(max-width: 900px) 100vw, 1100px"
+        />
       </div>
 
       {loadError && <div className={styles.errorText}>{loadError}</div>}

@@ -127,16 +127,16 @@ function KonsolidatorInner() {
         <span className={styles.breadcrumbCurrent}>Konsolidator</span>
       </div>
 
-      <div className={styles.headerBanner}>
-        <div className={styles.headerTextWrap}>
-          <div className={styles.headerIcon}>
+      <div className={styles.textBanner}>
+        <div className={styles.textBannerTextWrap}>
+          <div className={styles.textBannerIcon}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FAFAFA" strokeWidth="2">
               <path d="M3 17l5-5 4 4 8-8" />
             </svg>
           </div>
           <div>
-            <div className={styles.headerTitle}>Konsolidasi WR Prokja</div>
-            <div className={styles.headerSubtitle}>{data.periode.label} · {data.periode.rentangLabel}</div>
+            <div className={styles.textBannerTitle}>Konsolidasi WR Prokja</div>
+            <div className={styles.textBannerSubtitle}>{data.periode.label} · {data.periode.rentangLabel}</div>
           </div>
         </div>
       </div>

@@ -18,6 +18,23 @@
 }
 
 .headerBanner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  background: var(--navy);
+}
+
+.headerBannerImg {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Banner bergaya teks (dipakai halaman Konsolidator — bukan banner gambar
+   seperti di atas, yang khusus halaman utama WR Prokja). */
+.textBanner {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -29,7 +46,7 @@
   color: var(--white);
 }
 
-.headerIcon {
+.textBannerIcon {
   width: 52px;
   height: 52px;
   border-radius: 14px;
@@ -40,28 +57,22 @@
   flex-shrink: 0;
 }
 
-.headerTextWrap {
+.textBannerTextWrap {
   display: flex;
   align-items: center;
   gap: 16px;
   min-width: 0;
 }
 
-.headerTitle {
+.textBannerTitle {
   font-size: 24px;
   font-weight: 800;
 }
 
-.headerSubtitle {
+.textBannerSubtitle {
   font-size: 13px;
   color: rgba(250, 250, 250, 0.85);
   margin-top: 2px;
-}
-
-.headerIllustration {
-  font-size: 36px;
-  opacity: 0.9;
-  flex-shrink: 0;
 }
 
 .summaryGrid {
