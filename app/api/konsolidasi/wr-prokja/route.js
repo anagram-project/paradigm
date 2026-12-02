@@ -58,6 +58,12 @@ async function buildPekanPayload(weekInfo, session) {
     diselesaikanOlehNama: meta.diselesaikanOlehNama,
     waktuSelesaiIso: meta.waktuSelesaiIso,
     catatanUmum: meta.catatanUmum,
+    weeklyReportGabungan: {
+      namaFile: meta.wrGabunganNamaFile,
+      link: meta.wrGabunganLink,
+      diunggahOlehNama: meta.wrGabunganDiunggahOlehNama,
+      waktuUnggahIso: meta.wrGabunganWaktuUnggahIso,
+    },
     totalProgramKerja: baris.length,
     totalSudahUnggah,
     programKerja: baris.map((pk) => ({

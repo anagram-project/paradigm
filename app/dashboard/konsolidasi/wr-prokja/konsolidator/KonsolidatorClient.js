@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import styles from "../wrProkja.module.css";
@@ -41,6 +41,8 @@ function KonsolidatorInner() {
   const [savingUmum, setSavingUmum] = useState(false);
   const [markingDone, setMarkingDone] = useState(false);
   const [actionMsg, setActionMsg] = useState("");
+  const [uploadingGabungan, setUploadingGabungan] = useState(false);
+  const gabunganInputRef = useRef(null);
 
   const muat = useCallback(async () => {
     setLoading(true);
@@ -111,6 +113,28 @@ function KonsolidatorInner() {
     }
   }
 
+  async function handleUploadGabungan(e) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setUploadingGabungan(true);
+    setActionMsg("");
+    try {
+      const fd = new FormData();
+      fd.append("file", f);
+      fd.append("weekOffset", String(weekOffset));
+      const res = await fetch("/api/konsolidasi/wr-prokja/weekly-report", { method: "POST", body: fd });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Gagal mengunggah Weekly Report gabungan.");
+      setActionMsg("Weekly Report gabungan berhasil diunggah.");
+      await muat();
+    } catch (err) {
+      setActionMsg(err.message || "Gagal mengunggah Weekly Report gabungan.");
+    } finally {
+      setUploadingGabungan(false);
+      e.target.value = "";
+    }
+  }
+
   if (loading) return <div className={styles.emptyState}>Memuat halaman Konsolidator...</div>;
   if (error) return <div className={styles.errorText}>{error}</div>;
   if (!data) return null;
@@ -167,6 +191,44 @@ function KonsolidatorInner() {
             </div>
           </div>
         )}
+      </div>
+
+      <div
+        className={styles.tableCard}
+        style={{ padding: 18, marginBottom: 20, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}
+      >
+        <div>
+          <div className={styles.defTitle}>Weekly Report Gabungan (PPT Konsolidasi)</div>
+          {data.weeklyReportGabungan?.namaFile ? (
+            <div style={{ fontSize: 13, color: "var(--navy)" }}>
+              <a className={styles.linkBtn} href={data.weeklyReportGabungan.link} target="_blank" rel="noreferrer">
+                {data.weeklyReportGabungan.namaFile}
+              </a>
+              <span className={styles.summaryMeta} style={{ marginLeft: 8 }}>
+                diunggah {data.weeklyReportGabungan.diunggahOlehNama} · {formatWaktuSingkat(data.weeklyReportGabungan.waktuUnggahIso)}
+              </span>
+            </div>
+          ) : (
+            <div className={styles.defEmpty}>Belum ada file gabungan diunggah untuk pekan ini.</div>
+          )}
+        </div>
+        <div>
+          <input
+            ref={gabunganInputRef}
+            type="file"
+            accept=".ppt,.pptx"
+            style={{ display: "none" }}
+            onChange={handleUploadGabungan}
+          />
+          <button
+            type="button"
+            className={styles.btnOutline}
+            onClick={() => gabunganInputRef.current?.click()}
+            disabled={uploadingGabungan}
+          >
+            {uploadingGabungan ? "Mengunggah..." : data.weeklyReportGabungan?.namaFile ? "Ganti File" : "Unggah File Gabungan"}
+          </button>
+        </div>
       </div>
 
       <div className={styles.tabsRow}>

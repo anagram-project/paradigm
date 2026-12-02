@@ -3,7 +3,7 @@ import { requireApiRole } from "@/lib/requireApiRole";
 import { isKonsolidator } from "@/lib/wrProkjaAkses";
 import { getPekanDetail } from "@/lib/wrProkja";
 import { getWeekInfo } from "@/lib/wrProkjaPeriode";
-import { downloadFileBufferByLink } from "@/lib/googleDrive";
+import { downloadFileBufferByItemId } from "@/lib/sharepoint";
 
 export const runtime = "nodejs";
 
@@ -52,7 +52,7 @@ export async function GET(request) {
 
     for (const row of terunggah) {
       try {
-        const buffer = await downloadFileBufferByLink(row.unggahan.link);
+        const buffer = await downloadFileBufferByItemId(row.unggahan.itemIdSharepoint);
         if (buffer) {
           archive.append(buffer, { name: `${sanitizeFilename(row.nama)}_${sanitizeFilename(row.unggahan.namaFile)}` });
         }

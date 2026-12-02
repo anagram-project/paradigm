@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiRole } from "@/lib/requireApiRole";
-import { getWrProkjaFolderId, uploadFileToDrive } from "@/lib/googleDrive";
+import { getWrProkjaFolderId, uploadFileToSharepoint, buildNamaFileSharepoint } from "@/lib/sharepoint";
 import { getPekanDetail, catatUnggahan } from "@/lib/wrProkja";
 import { bolehUnggah } from "@/lib/wrProkjaAkses";
 import { getWeekInfo } from "@/lib/wrProkjaPeriode";
@@ -15,12 +15,19 @@ const MIME_VALID = new Set([
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 ]);
 
-function sanitizeFilename(name) {
-  return String(name || "wr-prokja.pptx").replace(/[\\/:*?"<>|]+/g, "_");
+function getExtension(namaFileAsli) {
+  const match = String(namaFileAsli || "").match(/\.(ppt|pptx)$/i);
+  return match ? match[0] : ".pptx";
 }
 
 // POST /api/konsolidasi/wr-prokja/upload
 // multipart/form-data: file, programKerjaId, weekOffset
+//
+// Mengunggah PPT ke SharePoint (s.kemenkeu.go.id/WRprogramkerja), BUKAN lagi
+// ke Google Drive — sesuai permintaan pengguna (2 Des 2026). Nama file
+// diubah otomatis ke format "NN <Nama Singkat> - Week N <Bulan> 'YY.pptx"
+// persis seperti yang diminta; folder tujuan memakai nama folder ASLI yang
+// sudah dibuat di SharePoint (kolom "Folder SharePoint" di master data).
 export async function POST(request) {
   const guard = await requireApiRole(PATH);
   if (guard.response) return guard.response;
@@ -71,12 +78,26 @@ export async function POST(request) {
         { status: 403 }
       );
     }
+    if (!target.folderSharepoint) {
+      return NextResponse.json(
+        {
+          error:
+            "Folder SharePoint untuk program kerja ini belum diatur. Hubungi Admin KKPA untuk mengisi kolom \"Folder SharePoint\" lewat menu Pengaturan.",
+        },
+        { status: 400 }
+      );
+    }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const folderId = await getWrProkjaFolderId(weekInfo.tabId, target.nama);
-    const filename = `${sanitizeFilename(target.nama)}_${session.nip}_${sanitizeFilename(namaFileAsli)}`;
+    const folderId = await getWrProkjaFolderId(weekInfo, target.folderSharepoint);
+    const filename = buildNamaFileSharepoint({
+      urutan: target.urutan,
+      namaSingkat: target.namaSingkat || target.nama,
+      weekInfo,
+      extension: getExtension(namaFileAsli),
+    });
 
-    const uploaded = await uploadFileToDrive({
+    const uploaded = await uploadFileToSharepoint({
       folderId,
       filename,
       mimeType: file.type || "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -87,16 +108,17 @@ export async function POST(request) {
       tabId: weekInfo.tabId,
       programKerjaId: String(programKerjaId),
       namaFile: uploaded.name,
-      link: uploaded.link,
+      link: uploaded.webUrl,
       nip: session.nip,
       nama: session.nama,
+      itemIdSharepoint: uploaded.id,
     });
 
     return NextResponse.json({ ok: true, ...hasil });
   } catch (error) {
-    console.error("Gagal mengunggah file WR Prokja:", error);
+    console.error("Gagal mengunggah file WR Prokja ke SharePoint:", error);
     return NextResponse.json(
-      { error: "Gagal mengunggah file ke Google Drive. Coba lagi beberapa saat." },
+      { error: error.message || "Gagal mengunggah file ke SharePoint. Coba lagi beberapa saat." },
       { status: 500 }
     );
   }
