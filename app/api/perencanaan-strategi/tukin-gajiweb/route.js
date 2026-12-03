@@ -54,7 +54,7 @@ export async function GET(request) {
         asnPerBulan,
         assessment,
         sudahDiisi,
-        bolehIsi: bolehIsiAssessment(session, kl.subditUIC, kl.seksiUIC),
+        bolehIsi: bolehIsiAssessment(session, kl.subditUIC),
       };
     });
 

@@ -322,9 +322,9 @@
 }
 
 .chartValueLabel {
-  font-size: 9px;
-  font-weight: 600;
-  fill: var(--navy);
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: var(--cobalt);
 }
 
 .chartFilterRow {
@@ -349,6 +349,67 @@
   padding: 6px 10px;
   border-radius: 9px;
   max-width: 320px;
+}
+
+/* --- Kombo box pencarian K/L untuk grafik tren (bisa diketik & diklik) --- */
+.chartFilterCombo {
+  position: relative;
+  flex: 1;
+  max-width: 360px;
+}
+
+.chartFilterInput {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--navy);
+  font-size: 12.5px;
+  padding: 6px 10px;
+  border-radius: 9px;
+}
+
+.chartFilterInput:focus {
+  outline: none;
+  border-color: var(--cobalt);
+}
+
+.chartFilterDropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(15, 35, 75, 0.14);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.chartFilterOption {
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.chartFilterOption:hover {
+  background: #EEF4FF;
+}
+
+.chartFilterOptionActive {
+  background: #E6F0FD;
+  color: var(--cobalt);
+  font-weight: 700;
+}
+
+.chartFilterEmpty {
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .chartPoint {

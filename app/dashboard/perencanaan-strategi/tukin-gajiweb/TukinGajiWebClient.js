@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "./tukinGajiWeb.module.css";
 
@@ -81,11 +81,14 @@ function ProgressRing({ percent, size = 56, strokeWidth = 7 }) {
 
 function TrenChart({ series, bulanOptions, provisionalIndex }) {
   const width = 760;
-  const height = 224;
+  const height = 210;
   const padLeft = 34;
   const padRight = 34;
-  const padTop = 14;
-  const padBottom = 48;
+  // padTop diberi ruang ekstra karena label nominal sekarang ditaruh DI ATAS
+  // tiap titik bulan (bukan lagi di bawah sumbu bulan) — permintaan pengguna
+  // 3 Desember 2026, supaya angka langsung menempel ke titik datanya.
+  const padTop = 30;
+  const padBottom = 26;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
   const n = series.length;
@@ -99,6 +102,8 @@ function TrenChart({ series, bulanOptions, provisionalIndex }) {
     .slice(provisionalIndex, provisionalIndex + 2)
     .map((v, i) => `${x(provisionalIndex + i)},${y(v)}`)
     .join(" ");
+
+  const labelH = 14;
 
   return (
     <svg className={styles.chartSvg} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
@@ -136,7 +141,7 @@ function TrenChart({ series, bulanOptions, provisionalIndex }) {
         <text
           key={i}
           x={x(i)}
-          y={height - 28}
+          y={height - 8}
           textAnchor="middle"
           className={i === provisionalIndex ? styles.chartAxisLabelProvisional : styles.chartAxisLabel}
         >
@@ -144,12 +149,98 @@ function TrenChart({ series, bulanOptions, provisionalIndex }) {
           {i === provisionalIndex ? "*" : ""}
         </text>
       ))}
-      {series.map((v, i) => (
-        <text key={`v-${i}`} x={x(i)} y={height - 10} textAnchor="middle" className={styles.chartValueLabel}>
-          {formatAngka(v)}
-        </text>
-      ))}
+      {/* label nominal — kotak biru cerah di atas tiap titik, dirender
+          setelah lingkaran titik supaya tampil di depannya */}
+      {series.map((v, i) => {
+        const label = formatAngka(v);
+        const labelW = Math.max(26, label.length * 5 + 10);
+        const cx = x(i);
+        const labelY = Math.max(1, y(v) - 11 - labelH);
+        return (
+          <g key={`v-${i}`}>
+            <rect x={cx - labelW / 2} y={labelY} width={labelW} height={labelH} rx={5} fill="#CFE4FF" />
+            <text x={cx} y={labelY + labelH - 4} textAnchor="middle" className={styles.chartValueLabel}>
+              {label}
+            </text>
+          </g>
+        );
+      })}
     </svg>
+  );
+}
+
+function KLCombobox({ rows, value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const wrapRef = useRef(null);
+
+  const selectedRow = useMemo(() => rows.find((r) => r.kodeKL === value) || null, [rows, value]);
+  const displayValue = open ? query : selectedRow ? `${selectedRow.kodeKL} — ${selectedRow.namaKL}` : "Seluruh K/L (Total)";
+
+  useEffect(() => {
+    function tutupKalauDiLuar(e) {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+        setQuery("");
+      }
+    }
+    document.addEventListener("mousedown", tutupKalauDiLuar);
+    return () => document.removeEventListener("mousedown", tutupKalauDiLuar);
+  }, []);
+
+  const q = query.trim().toLowerCase();
+  const filteredRows = q ? rows.filter((r) => r.namaKL.toLowerCase().includes(q) || r.kodeKL.toLowerCase().includes(q)) : rows;
+
+  function pilih(kodeKL) {
+    onChange(kodeKL);
+    setOpen(false);
+    setQuery("");
+  }
+
+  return (
+    <div className={styles.chartFilterCombo} ref={wrapRef}>
+      <input
+        className={styles.chartFilterInput}
+        value={displayValue}
+        placeholder="Cari K/L (nama atau kode)..."
+        onFocus={() => {
+          setOpen(true);
+          setQuery("");
+        }}
+        onChange={(e) => {
+          setOpen(true);
+          setQuery(e.target.value);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setOpen(false);
+            setQuery("");
+          }
+        }}
+      />
+      {open && (
+        <div className={styles.chartFilterDropdown}>
+          <div
+            className={`${styles.chartFilterOption} ${!value ? styles.chartFilterOptionActive : ""}`}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => pilih("")}
+          >
+            Seluruh K/L (Total)
+          </div>
+          {filteredRows.map((r) => (
+            <div
+              key={r.kodeKL}
+              className={`${styles.chartFilterOption} ${r.kodeKL === value ? styles.chartFilterOptionActive : ""}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pilih(r.kodeKL)}
+            >
+              {r.kodeKL} — {r.namaKL}
+            </div>
+          ))}
+          {filteredRows.length === 0 && <div className={styles.chartFilterEmpty}>Tidak ditemukan.</div>}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -508,14 +599,7 @@ export default function TukinGajiWebClient() {
               </div>
               <div className={styles.chartFilterRow}>
                 <label className={styles.chartFilterLabel}>Tampilkan untuk</label>
-                <select className={styles.chartFilterSelect} value={trenKodeKL} onChange={(e) => setTrenKodeKL(e.target.value)}>
-                  <option value="">Seluruh K/L (Total)</option>
-                  {data.rows.map((r) => (
-                    <option key={r.kodeKL} value={r.kodeKL}>
-                      {r.kodeKL} — {r.namaKL}
-                    </option>
-                  ))}
-                </select>
+                <KLCombobox rows={data.rows} value={trenKodeKL} onChange={setTrenKodeKL} />
               </div>
               <TrenChart series={trenSeries} bulanOptions={data.bulanOptions} provisionalIndex={data.bulanProvisionalIndex} />
             </div>
@@ -690,8 +774,8 @@ export default function TukinGajiWebClient() {
 
                 {readOnly && (
                   <div className={styles.panelReadonlyNote}>
-                    Anda hanya bisa melihat assessment K/L ini — pengisian dibatasi untuk PIC Subdit/Seksi UIC terkait
-                    atau Admin KKPA.
+                    Anda hanya bisa melihat assessment K/L ini — pengisian dibatasi untuk pegawai Subdit pembina K/L
+                    ini atau Admin KKPA.
                   </div>
                 )}
 

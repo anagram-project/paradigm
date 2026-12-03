@@ -15,8 +15,8 @@ const MAX_TEKS = 1000;
 //         analisisOptimalisasi, levelPengukuran }
 //
 // Menyimpan isian panel "Assessment Strategi 2027" untuk satu baris K/L.
-// Wewenang dicocokkan ke Subdit UIC/Seksi UIC baris itu (lib/tukinGajiWebMaster.js)
-// lewat lib/tukinGajiWebAkses.js — sama pola dengan WR Prokja.
+// Wewenang dicocokkan ke Subdit UIC pembina baris itu (lib/tukinGajiWebMaster.js)
+// lewat lib/tukinGajiWebAkses.js: hanya Subdit pembina K/L tsb + Admin KKPA.
 export async function POST(request) {
   const guard = await requireApiRole(PATH);
   if (guard.response) return guard.response;
@@ -63,7 +63,7 @@ export async function POST(request) {
     if (!target) {
       return NextResponse.json({ error: "K/L tidak ditemukan." }, { status: 404 });
     }
-    if (!bolehIsiAssessment(session, target.subditUIC, target.seksiUIC)) {
+    if (!bolehIsiAssessment(session, target.subditUIC)) {
       return NextResponse.json(
         { error: "Anda tidak berwenang mengisi assessment untuk K/L ini." },
         { status: 403 }
