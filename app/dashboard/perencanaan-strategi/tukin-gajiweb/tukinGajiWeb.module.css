@@ -1,0 +1,753 @@
+/* CSS terisolasi khusus modul Perencanaan Strategi > Tukin GajiWeb — tidak
+   memakai atau mengubah CSS modul lain (mis. wrProkja.module.css), sesuai
+   pendekatan "Isolated Module" yang sudah dipakai modul Konsolidasi > WR
+   Prokja. Token warna dasar (var(--navy) dst.) diambil dari app/globals.css
+   yang sudah dipakai bersama seluruh aplikasi; warna kategorikal donut
+   (--catBlue/--catAmber/--catGreen/--catPurple di bawah) divalidasi aman
+   untuk buta warna (skill dataviz, cek Deuteranopia/Protanopia/Tritanopia)
+   dan HANYA dipakai lewat elemen non-teks (titik legenda, arc donut) — label
+   & angka tetap memakai warna teks biasa (var(--navy)/var(--muted)). */
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.breadcrumbCurrent {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.textBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: linear-gradient(120deg, var(--cobalt) 0%, var(--azure) 100%);
+  border-radius: 18px;
+  padding: 22px 26px;
+  margin-bottom: 20px;
+  color: var(--white);
+}
+
+.textBannerTextWrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.textBannerIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(250, 250, 250, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.textBannerTitle {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.textBannerSubtitle {
+  font-size: 13px;
+  color: rgba(250, 250, 250, 0.85);
+  margin-top: 2px;
+  max-width: 640px;
+}
+
+.errorText {
+  font-size: 12.5px;
+  color: #b3261e;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.emptyState {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 40px 12px;
+}
+
+/* --- Layout 2 kolom: konten utama + panel Assessment Strategi 2027 --- */
+.layoutGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 1150px) {
+  .layoutGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Kartu ringkasan --- */
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 1100px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.summaryCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.summaryCardHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.summaryIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.summaryIconBlue { background: #E6F0FD; color: var(--azure); }
+.summaryIconGreen { background: #E4F6EA; color: #1D7A3E; }
+.summaryIconAmber { background: #FEF3D7; color: #92650B; }
+.summaryIconPurple { background: #EFEAFE; color: #5B3FD6; }
+
+.summaryTitle {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.summaryBig {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.summaryBigNumber {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.summaryMeta {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.progressRingWrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.progressRingPercent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.progressBarTrack {
+  margin-top: 12px;
+  height: 7px;
+  background: var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.progressBarFill {
+  height: 100%;
+  background: var(--cobalt);
+  border-radius: 6px;
+}
+
+.donutWrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.donutRingWrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.donutRingCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.donutRingCenterNum {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.1;
+}
+
+.donutRingCenterLabel {
+  font-size: 8.5px;
+  color: var(--muted);
+}
+
+.donutLegend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.donutLegendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--navy);
+}
+
+.donutDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.donutLegendLabel {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.donutLegendValue {
+  font-weight: 700;
+  color: var(--navy);
+  flex-shrink: 0;
+}
+
+/* --- Chart tren bulanan --- */
+.chartCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+
+.chartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.chartTitle {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chartNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #E6F0FD;
+  color: var(--cobalt);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 20px;
+}
+
+.chartSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chartAxisLabel {
+  font-size: 10.5px;
+  fill: var(--muted);
+}
+
+.chartAxisLabelProvisional {
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: #92650B;
+}
+
+.chartPoint {
+  cursor: pointer;
+}
+
+.chartPoint:hover {
+  r: 6;
+}
+
+/* --- Filter --- */
+.filterRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.filterLabel {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.filterSelect,
+.filterSearchInput {
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--navy);
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  min-width: 170px;
+}
+
+.filterSearchWrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.filterSearchIcon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.filterSearchInput {
+  width: 100%;
+  padding-left: 32px;
+}
+
+/* --- Tabel --- */
+.tableCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 700;
+  text-align: left;
+  padding: 11px 14px;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--navy);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table tr:last-child td { border-bottom: none; }
+
+.tableRowActive td {
+  background: #F4F8FD;
+}
+
+.namaKL {
+  font-weight: 700;
+  white-space: normal;
+  max-width: 260px;
+}
+
+.subditSeksi {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pillAbu { background: #EEF2F7; color: var(--muted); }
+.pillHijau { background: #E4F6EA; color: #1D7A3E; }
+.pillKuning { background: #FEF3D7; color: #92650B; }
+
+.actionGroup {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: var(--cobalt);
+  color: var(--white);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnPrimary:hover { background: var(--azure); }
+.btnPrimary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btnOutline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btnOutline:hover { background: var(--ice); }
+.btnOutline:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.iconBtn {
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.iconBtn:hover { background: var(--ice); color: var(--navy); }
+
+.paginationRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  flex-wrap: wrap;
+}
+
+.paginationInfo {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.paginationNav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pageBtn {
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--navy);
+  font-size: 12.5px;
+  font-weight: 700;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pageBtn:hover { background: var(--ice); }
+.pageBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.pageBtnActive {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: var(--white);
+}
+
+.pageEllipsis {
+  color: var(--muted);
+  font-size: 12.5px;
+  padding: 0 2px;
+}
+
+/* --- Panel kanan "Assessment Strategi 2027" --- */
+.panelCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  position: sticky;
+  top: 16px;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.panelHeaderIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #E6F0FD;
+  color: var(--cobalt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.panelTitle {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.panelSubtitle {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.panelKLBadge {
+  display: inline-flex;
+  flex-direction: column;
+  background: #F4F8FD;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.panelKLBadgeKode {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.panelKLBadgeNama {
+  font-size: 13px;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.panelReadonlyNote {
+  font-size: 11.5px;
+  color: #92650B;
+  background: #FEF3D7;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 14px;
+}
+
+.panelSection {
+  margin-bottom: 16px;
+}
+
+.panelSectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 7px;
+}
+
+.panelSectionNum {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cobalt);
+  color: var(--white);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.panelTextarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: var(--navy);
+  font-family: inherit;
+  resize: vertical;
+  min-height: 64px;
+}
+
+.panelTextarea:disabled {
+  background: #F4F8FD;
+  color: var(--muted);
+  resize: none;
+}
+
+.panelCharCount {
+  text-align: right;
+  font-size: 10.5px;
+  color: var(--muted-light);
+  margin-top: 3px;
+}
+
+.panelSelect {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: var(--navy);
+  background: var(--card-bg);
+}
+
+.panelSelect:disabled {
+  background: #F4F8FD;
+  color: var(--muted);
+}
+
+.panelSelectHint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+.panelRadioGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.panelRadioItem {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.panelRadioItem input {
+  cursor: pointer;
+}
+
+.panelActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.panelActions .btnOutline,
+.panelActions .btnPrimary {
+  flex: 1;
+  justify-content: center;
+}
+
+.panelMeta {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 12px;
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+}
+
+.panelSuccess {
+  font-size: 12px;
+  color: #1D7A3E;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.panelEmpty {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12.5px;
+  padding: 30px 10px;
+}

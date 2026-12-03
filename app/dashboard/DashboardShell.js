@@ -29,6 +29,32 @@ const HOME_ITEM = {
 const NAV_GROUPS = [
   {
     // Menu utama berdiri sendiri (BUKAN bagian Menu Reguler/LO/Admin) — harus
+    // tampil tepat di bawah Home dan di atas "Konsolidasi", sesuai mockup
+    // modul Tukin GajiWeb (3 Desember 2026). Terbuka untuk semua role — lihat
+    // BIASA_ALLOWED_PATHS di lib/roles.js.
+    label: "Perencanaan Strategi",
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M3 17l6-6 4 4 8-8" />
+        <path d="M15 7h6v6" />
+      </svg>
+    ),
+    items: [
+      {
+        href: "/dashboard/perencanaan-strategi/tukin-gajiweb",
+        label: "Tukin GajiWeb",
+        icon: (
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="8" cy="8" r="5" />
+            <circle cx="15" cy="15" r="5" />
+            <path d="M8 3v1M8 12v1M4.5 8h1M10.5 8h1" />
+          </svg>
+        ),
+      },
+    ],
+  },
+  {
+    // Menu utama berdiri sendiri (BUKAN bagian Menu Reguler/LO/Admin) — harus
     // tampil tepat di bawah Home dan di atas Menu Reguler, sesuai permintaan
     // (1 Desember 2026). Terbuka untuk semua role — lihat BIASA_ALLOWED_PATHS
     // di lib/roles.js.
