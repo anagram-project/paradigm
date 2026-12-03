@@ -364,15 +364,28 @@ export default function TukinGajiWebClient() {
     );
   }, [data]);
 
-  // Kartu "ASN via Gaji Web" & kolom tabel memakai bulan acuan TETAP
-  // (bulanDefaultIndex, lihat app/api/.../route.js — November 2026 karena
-  // Desember masih berjalan) — TIDAK terikat pilihan apa pun di tabel.
-  // Fitur "Isi Assessment" sendiri memang sudah tidak pernah bergantung pada
-  // bulan (lihat lib/tukinGajiWebAkses.js, lib/tukinGajiWebAssessment.js —
-  // hanya dicocokkan ke Subdit UIC/Seksi UIC); filter periode dipindah
-  // seluruhnya ke pemilih K/L pada grafik tren di bawah, sesuai masukan
-  // pengguna 3 Desember 2026.
-  const asnBulanTerpilih = data ? data.totalAsnPerBulan[data.bulanDefaultIndex] : 0;
+  // Kartu "Progres per Subdit" — realisasi (K/L yang assessment-nya sudah
+  // diisi) dari total K/L binaan tiap Subdit UIC, sesuai permintaan
+  // pengguna 3 Desember 2026 (menggantikan kartu "ASN via Gaji Web").
+  // data.subditOptions sudah berupa daftar Subdit UIC yang benar-benar ada
+  // di data (lib/tukinGajiWebMaster.js) — bukan daftar yang diasumsikan.
+  const subditProgress = useMemo(() => {
+    if (!data) return [];
+    return data.subditOptions.map((s) => {
+      const rowsSubdit = data.rows.filter((r) => r.subditUIC === s);
+      const terisi = rowsSubdit.filter((r) => r.sudahDiisi).length;
+      return { subdit: s, terisi, total: rowsSubdit.length };
+    });
+  }, [data]);
+
+  // Kolom tabel "ASN via Gaji Web" memakai bulan acuan TETAP (bulanDefaultIndex,
+  // lihat app/api/.../route.js — November 2026 karena Desember masih berjalan)
+  // — TIDAK terikat pilihan apa pun di tabel. Fitur "Isi Assessment" sendiri
+  // memang sudah tidak pernah bergantung pada bulan (lihat
+  // lib/tukinGajiWebAkses.js, lib/tukinGajiWebAssessment.js — hanya
+  // dicocokkan ke Subdit UIC); filter periode dipindah seluruhnya ke
+  // pemilih K/L pada grafik tren di bawah, sesuai masukan pengguna
+  // 3 Desember 2026.
   const labelBulanTerpilih = data ? data.bulanOptions[data.bulanDefaultIndex]?.label : "";
 
   const trenRow = useMemo(() => {
@@ -500,17 +513,31 @@ export default function TukinGajiWebClient() {
                 <div className={styles.summaryCardHead}>
                   <div className={`${styles.summaryIcon} ${styles.summaryIconGreen}`}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                      <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+                      <rect x="3" y="4" width="18" height="4" rx="1" />
+                      <rect x="3" y="10" width="12" height="4" rx="1" />
+                      <rect x="3" y="16" width="16" height="4" rx="1" />
                     </svg>
                   </div>
-                  <div className={styles.summaryTitle}>ASN via Gaji Web</div>
+                  <div className={styles.summaryTitle}>Progres per Subdit</div>
                 </div>
-                <div className={styles.summaryBigNumber} style={{ fontSize: 22 }}>
-                  {formatAngka(asnBulanTerpilih)}
+                <div className={styles.subditProgressList}>
+                  {subditProgress.map((sp) => {
+                    const pct = sp.total > 0 ? Math.round((sp.terisi / sp.total) * 100) : 0;
+                    return (
+                      <div className={styles.subditProgressItem} key={sp.subdit}>
+                        <div className={styles.subditProgressHead}>
+                          <span className={styles.subditProgressLabel}>{sp.subdit}</span>
+                          <span className={styles.subditProgressValue}>
+                            {sp.terisi}/{sp.total} K/L binaan
+                          </span>
+                        </div>
+                        <div className={styles.progressBarTrack} style={{ marginTop: 0 }}>
+                          <div className={styles.progressBarFill} style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className={styles.summaryMeta}>{labelBulanTerpilih}</div>
               </div>
 
               <div className={styles.summaryCard}>

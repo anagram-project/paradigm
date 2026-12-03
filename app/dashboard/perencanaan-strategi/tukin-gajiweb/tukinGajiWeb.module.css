@@ -191,6 +191,40 @@
   border-radius: 6px;
 }
 
+/* --- Kartu "Progres per Subdit" --- */
+.subditProgressList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.subditProgressItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.subditProgressHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.subditProgressLabel {
+  font-weight: 700;
+  color: var(--navy);
+  flex-shrink: 0;
+}
+
+.subditProgressValue {
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: right;
+}
+
 .donutWrap {
   display: flex;
   align-items: center;
