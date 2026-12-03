@@ -5,7 +5,7 @@ import Link from "next/link";
 import styles from "./tukinGajiWeb.module.css";
 
 const ROWS_PER_PAGE = 5;
-const MAX_TEKS = 1000;
+const MAX_TEKS = 2000;
 
 // Warna kategorikal 4 segmen donut — divalidasi dengan skill dataviz
 // (scripts/validate_palette.js, mode light): ALL CHECKS PASS (lightness

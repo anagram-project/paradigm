@@ -8,7 +8,7 @@ import { isKategoriValid, isLevelPengukuranValid } from "@/lib/tukinGajiWebRefer
 export const runtime = "nodejs";
 
 const PATH = "/dashboard/perencanaan-strategi/tukin-gajiweb";
-const MAX_TEKS = 1000;
+const MAX_TEKS = 2000;
 
 // POST /api/perencanaan-strategi/tukin-gajiweb/assessment
 // JSON: { kodeKL, catatanImplementasi, kategoriPermasalahan, pendetilanIsu,
