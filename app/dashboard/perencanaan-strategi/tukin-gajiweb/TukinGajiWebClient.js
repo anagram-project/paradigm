@@ -79,23 +79,23 @@ function ProgressRing({ percent, size = 56, strokeWidth = 7 }) {
   );
 }
 
-function TrenChart({ totalAsnPerBulan, bulanOptions, provisionalIndex }) {
+function TrenChart({ series, bulanOptions, provisionalIndex }) {
   const width = 760;
-  const height = 200;
-  const padLeft = 10;
-  const padRight = 10;
+  const height = 224;
+  const padLeft = 34;
+  const padRight = 34;
   const padTop = 14;
-  const padBottom = 26;
+  const padBottom = 48;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
-  const n = totalAsnPerBulan.length;
-  const maxVal = Math.max(1, ...totalAsnPerBulan) * 1.1;
+  const n = series.length;
+  const maxVal = Math.max(1, ...series) * 1.1;
 
   const x = (i) => padLeft + (i * plotW) / (n - 1);
   const y = (v) => padTop + (1 - v / maxVal) * plotH;
 
-  const solidPoints = totalAsnPerBulan.slice(0, provisionalIndex + 1).map((v, i) => `${x(i)},${y(v)}`).join(" ");
-  const dashedPoints = totalAsnPerBulan
+  const solidPoints = series.slice(0, provisionalIndex + 1).map((v, i) => `${x(i)},${y(v)}`).join(" ");
+  const dashedPoints = series
     .slice(provisionalIndex, provisionalIndex + 2)
     .map((v, i) => `${x(provisionalIndex + i)},${y(v)}`)
     .join(" ");
@@ -116,7 +116,7 @@ function TrenChart({ totalAsnPerBulan, bulanOptions, provisionalIndex }) {
       {dashedPoints && (
         <polyline points={dashedPoints} fill="none" stroke="#92650B" strokeWidth="2.5" strokeDasharray="6 5" strokeLinecap="round" />
       )}
-      {totalAsnPerBulan.map((v, i) => (
+      {series.map((v, i) => (
         <circle
           key={i}
           className={styles.chartPoint}
@@ -136,12 +136,17 @@ function TrenChart({ totalAsnPerBulan, bulanOptions, provisionalIndex }) {
         <text
           key={i}
           x={x(i)}
-          y={height - 6}
+          y={height - 28}
           textAnchor="middle"
           className={i === provisionalIndex ? styles.chartAxisLabelProvisional : styles.chartAxisLabel}
         >
           {b.label.split(" ")[0].slice(0, 3)}
           {i === provisionalIndex ? "*" : ""}
+        </text>
+      ))}
+      {series.map((v, i) => (
+        <text key={`v-${i}`} x={x(i)} y={height - 10} textAnchor="middle" className={styles.chartValueLabel}>
+          {formatAngka(v)}
         </text>
       ))}
     </svg>
@@ -173,8 +178,8 @@ export default function TukinGajiWebClient() {
   const [subdit, setSubdit] = useState("");
   const [seksi, setSeksi] = useState("");
   const [cari, setCari] = useState("");
-  const [bulanIndex, setBulanIndex] = useState(null);
   const [page, setPage] = useState(1);
+  const [trenKodeKL, setTrenKodeKL] = useState("");
 
   const [selectedKodeKL, setSelectedKodeKL] = useState(null);
   const [draft, setDraft] = useState(emptyDraft());
@@ -190,7 +195,6 @@ export default function TukinGajiWebClient() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Gagal memuat data.");
       setData(json);
-      setBulanIndex((prev) => (prev === null ? json.bulanDefaultIndex : prev));
       setSelectedKodeKL((prev) => prev || (json.rows[0] ? json.rows[0].kodeKL : null));
     } catch (err) {
       setLoadError(err.message || "Gagal memuat data Tukin GajiWeb.");
@@ -269,8 +273,23 @@ export default function TukinGajiWebClient() {
     );
   }, [data]);
 
-  const asnBulanTerpilih = data && bulanIndex !== null ? data.totalAsnPerBulan[bulanIndex] : 0;
-  const labelBulanTerpilih = data && bulanIndex !== null ? data.bulanOptions[bulanIndex]?.label : "";
+  // Kartu "ASN via Gaji Web" & kolom tabel memakai bulan acuan TETAP
+  // (bulanDefaultIndex, lihat app/api/.../route.js — November 2026 karena
+  // Desember masih berjalan) — TIDAK terikat pilihan apa pun di tabel.
+  // Fitur "Isi Assessment" sendiri memang sudah tidak pernah bergantung pada
+  // bulan (lihat lib/tukinGajiWebAkses.js, lib/tukinGajiWebAssessment.js —
+  // hanya dicocokkan ke Subdit UIC/Seksi UIC); filter periode dipindah
+  // seluruhnya ke pemilih K/L pada grafik tren di bawah, sesuai masukan
+  // pengguna 3 Desember 2026.
+  const asnBulanTerpilih = data ? data.totalAsnPerBulan[data.bulanDefaultIndex] : 0;
+  const labelBulanTerpilih = data ? data.bulanOptions[data.bulanDefaultIndex]?.label : "";
+
+  const trenRow = useMemo(() => {
+    if (!data || !trenKodeKL) return null;
+    return data.rows.find((r) => r.kodeKL === trenKodeKL) || null;
+  }, [data, trenKodeKL]);
+  const trenSeries = trenRow ? trenRow.asnPerBulan : data ? data.totalAsnPerBulan : [];
+  const trenJudul = trenRow ? `${trenRow.kodeKL} — ${trenRow.namaKL}` : "Seluruh K/L (Total)";
 
   const kategoriHint = useMemo(() => {
     if (!data) return null;
@@ -445,7 +464,7 @@ export default function TukinGajiWebClient() {
                       <path d="M12 7v5l3 3" />
                     </svg>
                   </div>
-                  <div className={styles.summaryTitle}>Level Pengukuran Output</div>
+                  <div className={styles.summaryTitle}>Rekomendasi Pengukuran 2027</div>
                 </div>
                 <div className={styles.donutWrap}>
                   <div className={styles.donutRingWrap}>
@@ -477,7 +496,7 @@ export default function TukinGajiWebClient() {
                     <path d="M3 3v18h18" />
                     <path d="M7 15l4-5 3 3 5-7" />
                   </svg>
-                  Tren Jumlah ASN via Gaji Web Tahun {data.tahun}
+                  Tren Jumlah ASN via Gaji Web Tahun {data.tahun} — {trenJudul}
                 </div>
                 <div className={styles.chartNote}>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
@@ -487,11 +506,18 @@ export default function TukinGajiWebClient() {
                   Data {data.bulanOptions[data.bulanProvisionalIndex]?.label} masih berjalan — gunakan sebagai data sementara.
                 </div>
               </div>
-              <TrenChart
-                totalAsnPerBulan={data.totalAsnPerBulan}
-                bulanOptions={data.bulanOptions}
-                provisionalIndex={data.bulanProvisionalIndex}
-              />
+              <div className={styles.chartFilterRow}>
+                <label className={styles.chartFilterLabel}>Tampilkan untuk</label>
+                <select className={styles.chartFilterSelect} value={trenKodeKL} onChange={(e) => setTrenKodeKL(e.target.value)}>
+                  <option value="">Seluruh K/L (Total)</option>
+                  {data.rows.map((r) => (
+                    <option key={r.kodeKL} value={r.kodeKL}>
+                      {r.kodeKL} — {r.namaKL}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <TrenChart series={trenSeries} bulanOptions={data.bulanOptions} provisionalIndex={data.bulanProvisionalIndex} />
             </div>
 
             <div className={styles.filterRow}>
@@ -513,16 +539,6 @@ export default function TukinGajiWebClient() {
                   {seksiOptionsUntukSubdit.map((s) => (
                     <option key={s} value={s}>
                       {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className={styles.filterField}>
-                <label className={styles.filterLabel}>Periode Bulan</label>
-                <select className={styles.filterSelect} value={bulanIndex ?? ""} onChange={(e) => setBulanIndex(Number(e.target.value))}>
-                  {data.bulanOptions.map((b) => (
-                    <option key={b.index} value={b.index}>
-                      {b.label}
                     </option>
                   ))}
                 </select>
@@ -555,7 +571,7 @@ export default function TukinGajiWebClient() {
                       <th>Kode K/L</th>
                       <th>Kementerian/Lembaga</th>
                       <th>Subdit / Seksi UIC</th>
-                      <th>ASN via Gaji Web</th>
+                      <th>ASN via Gaji Web ({labelBulanTerpilih})</th>
                       <th>Status Assessment</th>
                       <th>Aksi</th>
                     </tr>
@@ -569,7 +585,7 @@ export default function TukinGajiWebClient() {
                         <td className={styles.subditSeksi}>
                           {row.subditUIC ? `${row.subditUIC}${row.seksiUIC ? ` / ${row.seksiUIC}` : ""}` : "-"}
                         </td>
-                        <td>{formatAngka(row.asnPerBulan[bulanIndex ?? data.bulanDefaultIndex])}</td>
+                        <td>{formatAngka(row.asnPerBulan[data.bulanDefaultIndex])}</td>
                         <td>
                           <span className={`${styles.statusPill} ${row.sudahDiisi ? styles.pillHijau : styles.pillKuning}`}>
                             {row.sudahDiisi ? "Sudah Diisi" : "Belum Diisi"}
@@ -751,7 +767,7 @@ export default function TukinGajiWebClient() {
                 <div className={styles.panelSection}>
                   <div className={styles.panelSectionLabel}>
                     <span className={styles.panelSectionNum}>5</span>
-                    Level Pengukuran Output
+                    Rekomendasi Pengukuran 2027
                   </div>
                   <div className={styles.panelRadioGrid}>
                     {data.levelOptions.map((opt) => (
